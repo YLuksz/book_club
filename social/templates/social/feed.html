@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feed - BookClub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900/30 to-slate-900 min-h-screen text-white">
+    <!-- Navbar -->
+    <nav class="glass sticky top-0 z-50 backdrop-blur-md bg-black/30 border-b border-white/10 px-6 py-4">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <a href="{% url 'home' %}" class="text-xl font-bold bg-gradient-to-r from-pink-400 to-purple-500 bg-clip-text text-transparent">
+                <i class="fas fa-arrow-left mr-2"></i>Home
+            </a>
+            <div class="flex items-center space-x-4">
+                <a href="{% url 'feed' %}" class="text-pink-400 font-semibold">
+                    <i class="fas fa-rss mr-1"></i>Feed
+                </a>
+                <a href="{% url 'profile' %}" class="flex items-center space-x-2 hover:text-pink-400 transition">
+                    <i class="fas fa-user"></i>
+                    <span>{{ user.username }}</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-6 py-12">
+        <!-- Create Post Form -->
+        {% if user.is_authenticated %}
+        <div class="glass backdrop-blur-md bg-black/30 border border-white/10 rounded-3xl p-8 mb-12">
+            <h2 class="text-2xl font-bold mb-6 bg-gradient-to-r from-slate-200 to-slate-400 bg-clip-text text-transparent">O que está lendo? 🚀</h2>
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <div class="flex gap-4">
+                    <div class="flex-shrink-0">
+                        {% if user.foto %}
+                        <img src="{{ user.foto.url }}" alt="{{ user.username }}" class="w-14 h-14 rounded-2xl object-cover">
+                        {% else %}
+                        <div class="w-14 h-14 bg-gradient-to-r from-pink-500 to-purple-500 rounded-2xl flex items-center justify-center text-lg font-bold text-white">
+                            {{ user.username.0|upper }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1">
+                        <textarea name="content" rows="3" class="w-full px-6 py-4 bg-white/10 border border-white/20 rounded-2xl text-white placeholder-slate-400 focus:outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/50 transition resize-none" placeholder="Compartilhe seus pensamentos sobre um livro ou sua leitura atual..."></textarea>
+                        <div class="flex items-center mt-4">
+                            <select name="book" class="px-4 py-2 bg-white/10 border border-white/20 rounded-xl text-white text-sm focus:outline-none mr-4">
+                                <option value="">Sem livro específico</option>
+                                {% for book in popular_books %}
+                                <option value="{{ book.id }}">{{ book.title }} - {{ book.author }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="ml-auto px-8 py-3 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 rounded-2xl font-semibold shadow-lg hover:shadow-pink-500/25 transition-all duration-300">
+                                Publicar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Posts -->
+        <div class="space-y-6">
+            {% for post in posts %}
+            <div class="glass backdrop-blur-md bg-black/30 border border-white/10 rounded-3xl p-8 hover:border-pink-500/50 hover:bg-white/20 transition-all duration-300">
+                <div class="flex items-start space-x-4 mb-6">
+                    <div class="flex-shrink-0">
+                        {% if post.user.foto %}
+                        <img src="{{ post.user.foto.url }}" alt="{{ post.user.username }}" class="w-14 h-14 rounded-2xl object-cover">
+                        {% else %}
+                        <div class="w-14 h-14 bg-gradient-to-r from-pink-500 to-purple-500 rounded-2xl flex items-center justify-center text-lg font-bold text-white">
+                            {{ post.user.username.0|upper }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center space-x-3 mb-1">
+                            <h4 class="font-bold text-white truncate">{{ post.user.username }}</h4>
+                            <span class="text-sm text-slate-500">{{ post.criado_em|date:"d/m H:i" }}</span>
+                        </div>
+                        <p class="text-lg leading-relaxed mb-4">{{ post.content }}</p>
+                        {% if post.book %}
+                        <div class="flex items-center bg-white/10 px-4 py-2 rounded-xl mb-6">
+                            <i class="fas fa-book text-yellow-400 mr-3"></i>
+                            <div>
+                                <div class="font-semibold text-sm text-white">{{ post.book.title }}</div>
+                                <div class="text-xs text-slate-400">{{ post.book.author }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="flex items-center space-x-8 pt-4 border-t border-white/10">
+                    <button class="flex items-center space-x-2 hover:text-blue-400 transition p-2 -m-2 rounded-xl group">
+                        <i class="fas fa-comment text-lg group-hover:-rotate-12 transition-transform"></i>
+                        <span class="font-medium">{{ post.comments.count }}</span>
+                    </button>
+                    <button class="flex items-center space-x-2 hover:text-red-400 transition p-2 -m-2 rounded-xl">
+                        <i class="fas fa-heart text-lg"></i>
+                        <span class="font-medium">23</span>
+                    </button>
+                    <button class="flex items-center space-x-2 hover:text-emerald-400 transition p-2 -m-2 rounded-xl">
+                        <i class="fas fa-share text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Comments Preview -->
+                {% if post.comments.all|slice:":2" %}
+                <div class="mt-6 pt-6 border-t border-white/10 space-y-3">
+                    {% for comment in post.comments.all|slice:":2" %}
+                    <div class="flex items-start space-x-3 text-sm">
+                        <div class="w-8 h-8 bg-white/20 rounded-xl flex items-center justify-center font-semibold text-xs flex-shrink-0">
+                            {{ comment.user.username.0|upper }}
+                        </div>
+                        <div class="flex-1 bg-white/10 rounded-xl px-4 py-2">
+                            <span class="font-semibold text-white mr-2">{{ comment.user.username }}</span>
+                            <span class="text-slate-300">{{ comment.texto|truncatewords:15 }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% if post.comments.count > 2 %}
+                    <p class="text-center text-xs text-slate-500 py-2">+{{ post.comments.count|add:"-2" }} mais comentários</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="text-center py-24 glass backdrop-blur-md bg-black/30 border border-white/10 rounded-3xl">
+                <i class="fas fa-comments text-6xl text-slate-600 mb-6 mx-auto block"></i>
+                <h3 class="text-2xl font-bold text-slate-300 mb-4">Seu feed está vazio</h3>
+                <p class="text-slate-400 mb-8 max-w-md mx-auto">Siga alguns usuários ou faça seu primeiro post para ver atividade aqui.</p>
+                <a href="{% url 'profile' %}" class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 rounded-2xl font-semibold shadow-2xl hover:shadow-pink-500/25 transition-all">
+                    <i class="fas fa-user-plus mr-2"></i>Ver Perfis
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user.username }} - BookClub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900/30 to-slate-900 min-h-screen text-white p-6">
+    <nav class="glass sticky top-0 z-50 backdrop-blur-md bg-black/30 border-b border-white/10 px-6 py-4 mb-8 rounded-2xl mx-auto max-w-6xl">
+        <div class="flex items-center justify-between">
+            <a href="{% url 'home' %}" class="text-xl font-bold bg-gradient-to-r from-pink-400 to-purple-500 bg-clip-text text-transparent">
+                <i class="fas fa-arrow-left mr-2"></i>Voltar
+            </a>
+            <a href="{% url 'logout' %}" class="px-6 py-2 bg-pink-500/20 hover:bg-pink-500/40 rounded-xl transition">Sair</a>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto">
+        <div class="glass backdrop-blur-md bg-black/30 border border-white/10 rounded-3xl p-10 mb-10">
+            <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+                <div class="flex-shrink-0">
+                    {% if user.foto %}
+                    <img src="{{ user.foto.url }}" alt="{{ user.username }}" class="w-32 h-32 rounded-3xl object-cover border-4 border-white/20 shadow-2xl">
+                    {% else %}
+                    <div class="w-32 h-32 bg-gradient-to-r from-pink-500 to-purple-500 rounded-3xl flex items-center justify-center text-4xl font-bold text-white shadow-2xl">
+                        {{ user.username.0|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h1 class="text-4xl font-bold mb-2">{{ user.username }}</h1>
+                    {% if user.bio %}
+                    <p class="text-xl text-slate-300 mb-6">{{ user.bio }}</p>
+                    {% endif %}
+                    <div class="flex flex-wrap gap-6 text-sm">
+                        <div class="flex items-center space-x-2 text-emerald-400">
+                            <i class="fas fa-book"></i>
+                            <span>{{ user.books_added.count }} livros</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-purple-400">
+                            <i class="fas fa-star"></i>
+                            <span>{{ user.reviews_written.count }} resenhas</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-pink-400">
+                            <i class="fas fa-comment"></i>
+                            <span>{{ user.posts.count }} posts</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Livros Adicionados -->
+            <div class="lg:col-span-1">
+                <h2 class="text-2xl font-bold mb-6 bg-gradient-to-r from-slate-200 to-slate-400 bg-clip-text text-transparent">Livros adicionados</h2>
+                <div class="space-y-4">
+                    {% for book in books_added %}
+                    <a href="{% url 'book_detail' book.id %}" class="glass p-4 rounded-2xl border border-white/10 hover:border-pink-500/50 hover:bg-white/10 transition flex items-start gap-4">
+                        {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-20 h-28 object-cover rounded-xl flex-shrink-0">
+                        {% else %}
+                        <div class="w-20 h-28 bg-gradient-to-br from-slate-700 to-slate-800 rounded-xl flex items-center justify-center text-lg"></div>
+                        {% endif %}
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-semibold line-clamp-2 mb-1">{{ book.title }}</h3>
+                            <p class="text-slate-400 text-sm">{{ book.author }}</p>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <p class="text-slate-400 text-center py-8">Nenhum livro adicionado ainda.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Resenhas -->
+            <div class="lg:col-span-1">
+                <h2 class="text-2xl font-bold mb-6 bg-gradient-to-r from-slate-200 to-slate-400 bg-clip-text text-transparent">Resenhas</h2>
+                <div class="space-y-4 max-h-96 overflow-y-auto">
+                    {% for review in reviews %}
+                    <div class="glass p-4 rounded-2xl border border-white/10">
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400 text-sm mr-2">
+                                {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= review.nota %}
+                                <i class="fas fa-star"></i>
+                                {% else %}
+                                <i class="far fa-star"></i>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            <span class="text-sm font-medium">{{ review.nota }}/5</span>
+                        </div>
+                        <h4 class="font-semibold mb-1 line-clamp-1">{{ review.book.title }}</h4>
+                        <p class="text-sm text-slate-300 line-clamp-2">{{ review.comentario }}</p>
+                        <p class="text-xs text-slate-500 mt-2">{{ review.criado_em|date:"d/m/Y" }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-slate-400 text-center py-8">Nenhuma resenha ainda.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Posts Recentes -->
+            <div class="lg:col-span-1">
+                <h2 class="text-2xl font-bold mb-6 bg-gradient-to-r from-slate-200 to-slate-400 bg-clip-text text-transparent">Posts recentes</h2>
+                <div class="space-y-4 max-h-96 overflow-y-auto">
+                    {% for post in posts %}
+                    <div class="glass p-4 rounded-2xl border border-white/10 hover:border-pink-500/50 hover:bg-white/10 transition">
+                        <p class="line-clamp-3 mb-3">{{ post.content }}</p>
+                        {% if post.book %}
+                        <div class="flex items-center text-sm text-slate-400">
+                            <i class="fas fa-book mr-2"></i>{{ post.book.title|truncatewords:3 }}
+                        </div>
+                        {% endif %}
+                        <p class="text-xs text-slate-500 mt-2">{{ post.criado_em|date:"d/m H:i" }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-slate-400 text-center py-8">Nenhum post ainda.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
